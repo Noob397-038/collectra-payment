@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collectra — Payment Confirmation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #2a2a3a;
+    --accent: #00e5a0;
+    --accent-dim: rgba(0,229,160,0.1);
+    --text: #f0f0f8;
+    --muted: #6b6b8a;
+    --error: #ff4d6d;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,229,160,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 520px;
+    padding: 40px;
+    position: relative;
+    animation: slideUp 0.5s ease forwards;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 40px; right: 40px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .header {
+    margin-bottom: 32px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .logo-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 8px var(--accent); }
+    50% { box-shadow: 0 0 20px var(--accent); }
+  }
+
+  .logo-text {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: var(--mono);
+  }
+
+  label span {
+    color: var(--accent);
+    margin-left: 2px;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-size: 15px;
+    font-family: var(--sans);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
+  }
+
+  input::placeholder { color: var(--muted); }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+
+  select option { background: var(--surface); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--accent);
+    font-family: var(--mono);
+    margin-bottom: 24px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  button {
+    width: 100%;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: var(--sans);
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  button:hover {
+    background: #00ffb3;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,229,160,0.3);
+  }
+
+  button:active { transform: translateY(0); }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .success {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+    animation: slideUp 0.4s ease forwards;
+  }
+
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--accent-dim);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+
+  .success h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .success p {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: var(--mono);
+  }
+
+  .success .ref {
+    margin-top: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .error-msg {
+    display: none;
+    background: rgba(255,77,109,0.1);
+    border: 1px solid rgba(255,77,109,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--error);
+    margin-top: 12px;
+    font-family: var(--mono);
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 24px; }
+    .row { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="formView">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-dot"></div>
+        <span class="logo-text">Collectra</span>
+      </div>
+      <h1>Payment<br>Confirmation</h1>
+      <p class="subtitle">// Submit after payment is received</p>
+    </div>
+
+    <div class="badge">Secure Internal Form</div>
+
+    <div class="field">
+      <label>Invoice ID <span>*</span></label>
+      <input type="text" id="invoice_id" placeholder="e.g. INV-001" required>
+    </div>
+
+    <div class="field">
+      <label>Customer Name <span>*</span></label>
+      <input type="text" id="customer_name" placeholder="e.g. Dhaka Fabrics Ltd" required>
+    </div>
+
+    <div class="field">
+      <label>Customer Email <span>*</span></label>
+      <input type="email" id="customer_email" placeholder="e.g. karim@dhakafabrics.com" required>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Amount Paid (BDT) <span>*</span></label>
+        <input type="number" id="amount" placeholder="e.g. 85000" required>
+      </div>
+      <div class="field">
+        <label>Payment Method <span>*</span></label>
+        <select id="payment_method">
+          <option value="">Select...</option>
+          <option value="bKash">bKash</option>
+          <option value="Nagad">Nagad</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Cash">Cash</option>
+          <option value="Rocket">Rocket</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Transaction ID <span>*</span></label>
+      <input type="text" id="transaction_id" placeholder="e.g. TXN8B3K29X or REF-2026-001">
+    </div>
+
+    <div class="field">
+      <label>Confirmed By <span>*</span></label>
+      <input type="text" id="paid_by" placeholder="Your name (accountant)" required>
+    </div>
+
+    <div class="divider"></div>
+
+    <button id="submitBtn" onclick="submitForm()">Confirm Payment →</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div class="success" id="successView">
+    <div class="success-icon">✓</div>
+    <h2>Payment Confirmed!</h2>
+    <p>The system has been updated automatically.</p>
+    <div class="ref" id="refBox"></div>
+  </div>
+
+  <div class="footer">Collectra Automation System • Internal Use Only</div>
+</div>
+
+<script>
+  // ⚠️ REPLACE THIS WITH YOUR PRODUCTION WEBHOOK URL
+  const WEBHOOK_URL = 'https://collectra.app.n8n.cloud/webhook/payment-received';
+
+  async function submitForm() {
+    const btn = document.getElementById('submitBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    const invoice_id = document.getElementById('invoice_id').value.trim();
+    const customer_name = document.getElementById('customer_name').value.trim();
+    const customer_email = document.getElementById('customer_email').value.trim();
+    const amount = document.getElementById('amount').value.trim();
+    const payment_method = document.getElementById('payment_method').value;
+    const transaction_id = document.getElementById('transaction_id').value.trim();
+    const paid_by = document.getElementById('paid_by').value.trim();
+
+    // Validation
+    if (!invoice_id || !customer_name || !customer_email || !amount || !payment_method || !paid_by) {
+      errorMsg.textContent = '⚠ Please fill in all required fields.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    errorMsg.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+
+    const payload = {
+      invoice_id,
+      customer_name,
+      customer_email,
+      amount,
+      payment_method,
+      transaction_id,
+      paid_by,
+      submitted_at: new Date().toLocaleString('en-US', {
+        timeZone: 'Asia/Dhaka',
+        hour12: true
+      })
+    };
+
+    try {
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        mode: 'no-cors'
+      });
+
+      document.getElementById('formView').style.display = 'none';
+      document.getElementById('successView').style.display = 'block';
+      document.getElementById('refBox').textContent =
+        `Invoice: ${invoice_id}  •  TXN: ${transaction_id || 'N/A'}  •  BDT ${Number(amount).toLocaleString()}`;
+
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Confirm Payment →';
+      errorMsg.textContent = '✕ Submission failed. Check your connection and try again.';
+      errorMsg.style.display = 'block';
+    }
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitForm();
+  });
+</script>
+</body>
+</html>
