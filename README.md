@@ -12,7 +12,7 @@
 
 ![Payment confirmation workflow in n8n](docs/payment-confirmation-workflow.webp)
 
-Part of the [Collectra website](https://github.com/Noob397-038/collectra-website) project.
+Part of the [Collectra website](https://github.com/Noob397-038/collectra-website) project. Form page: https://noob397-038.github.io/collectra-payment/ (UI only, no live endpoint).
 
 ## Files
 
